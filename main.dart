@@ -518,7 +518,9 @@ class _ComicPageState extends State<_ComicPage> {
     super.initState();
     Future(() {
       try {
-        final b = Uint8List.fromList(widget.file.readBytes());
+        final raw = widget.file.readBytes();
+        if (raw == null) return;
+        final b = Uint8List.fromList(raw);
         if (mounted) setState(() => bytes = b);
       } catch (_) {}
     });
