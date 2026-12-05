@@ -395,6 +395,7 @@ class ComicReaderPage extends StatefulWidget {
 
 class _ComicReaderPageState extends State<ComicReaderPage> {
   List<ArchiveFile> pages = [];
+  InputFileStream? _input;
   late PageController pc;
   int page = 0;
   bool rtl = false;
@@ -413,6 +414,7 @@ class _ComicReaderPageState extends State<ComicReaderPage> {
   @override
   void dispose() {
     pc.dispose();
+    _input?.close();
     super.dispose();
   }
 
@@ -420,8 +422,10 @@ class _ComicReaderPageState extends State<ComicReaderPage> {
     try {
       final sp = await SharedPreferences.getInstance();
       rtl = sp.getBool('rtl') ?? false;
-      final archive = ZipDecoder().decodeBuffer(InputFileStream(widget.book.path));
-      final files = archive.files.where((f) => f.isFile && _isImage(f.name)).toList()
+      final input = InputFileStream(widget.book.path);
+      _input = input;
+      final archive = ZipDecoder().decodeStream(input);
+      final files = archive.where((f) => f.isFile && _isImage(f.name)).toList()
         ..sort((a, b) => _natural(a.name, b.name));
       if (files.isEmpty) throw 'Is file me koi image nahi mili';
       widget.book.total = files.length;
@@ -513,8 +517,10 @@ class _ComicPageState extends State<_ComicPage> {
   void initState() {
     super.initState();
     Future(() {
-      final b = Uint8List.fromList(widget.file.content as List<int>);
-      if (mounted) setState(() => bytes = b);
+      try {
+        final b = Uint8List.fromList(widget.file.readBytes());
+        if (mounted) setState(() => bytes = b);
+      } catch (_) {}
     });
   }
 
