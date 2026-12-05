@@ -34,7 +34,7 @@ jobs:
 
       # packages yahin add ho jate hain, pubspec upload pe depend nahi karta
       - name: Add packages
-        run: flutter pub add pdfrx:^2.4.8 file_picker:^8.1.2 archive:^3.6.1 shared_preferences:^2.2.0
+        run: flutter pub add pdfrx:^2.4.8 file_picker:^8.1.2 archive shared_preferences:^2.2.0
 
       - run: flutter build apk --release
 
